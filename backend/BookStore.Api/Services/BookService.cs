@@ -3,10 +3,10 @@ using BookStore.Api.Models;
 
 namespace BookStore.Api.Services;
 
-public class BookService
+public class BookService : IBookService
 {
     private readonly string _dataFilePath;
-    private static readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
 
     public BookService(string dataFilePath)
     {
@@ -16,7 +16,7 @@ public class BookService
     public async Task<List<Book>> GetAllAsync()
     {
         var json = await File.ReadAllTextAsync(_dataFilePath);
-        var books = JsonSerializer.Deserialize<List<Book>>(json);
+        var books = JsonSerializer.Deserialize<List<Book>>(json, _jsonOptions);
         return books ?? new List<Book>();
     }
 
