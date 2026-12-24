@@ -1,4 +1,4 @@
-using BookStore.Api.Models;
+using BookStore.Api.Models.Books;
 using BookStore.Api.Services;
 
 namespace BookStore.Api.Endpoints;
@@ -18,31 +18,41 @@ public static class BookEndpoints
         group.MapGet("/{id:guid}", async (Guid id, IBookService bookService) =>
         {
             var book = await bookService.GetByIdAsync(id);
-            if (book is null)
-                return Results.NotFound();
-            return Results.Ok(book);
+            return book is null ? Results.NotFound() : Results.Ok(book);
         });
 
-        group.MapPost("/", async (Book book, IBookService bookService) =>
+        group.MapPost("/", async (CreateBookDto dto, IBookService bookService) =>
         {
+            var book = new Book
+            {
+                Title = dto.Title,
+                Author = dto.Author,
+                Price = dto.Price,
+                PublishedYear = dto.PublishedYear,
+                IsAvailable = dto.IsAvailable
+            };
             var created = await bookService.AddAsync(book);
             return Results.Created($"/api/books/{created.Id}", created);
         });
 
-        group.MapPut("/{id:guid}", async (Guid id, Book book, IBookService bookService) =>
+        group.MapPut("/{id:guid}", async (Guid id, UpdateBookDto dto, IBookService bookService) =>
         {
+            var book = new Book
+            {
+                Title = dto.Title,
+                Author = dto.Author,
+                Price = dto.Price,
+                PublishedYear = dto.PublishedYear,
+                IsAvailable = dto.IsAvailable
+            };
             var updated = await bookService.UpdateAsync(id, book);
-            if (!updated)
-                return Results.NotFound();
-            return Results.NoContent();
+            return updated ? Results.NoContent() : Results.NotFound();
         });
 
         group.MapDelete("/{id:guid}", async (Guid id, IBookService bookService) =>
         {
             var deleted = await bookService.DeleteAsync(id);
-            if (!deleted)
-                return Results.NotFound();
-            return Results.NoContent();
+            return deleted ? Results.NoContent() : Results.NotFound();
         });
     }
 }

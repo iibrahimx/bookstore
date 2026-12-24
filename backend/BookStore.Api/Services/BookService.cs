@@ -1,5 +1,5 @@
 using System.Text.Json;
-using BookStore.Api.Models;
+using BookStore.Api.Models.Books;
 
 namespace BookStore.Api.Services;
 
