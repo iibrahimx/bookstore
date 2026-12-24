@@ -9,10 +9,30 @@ public static class BookEndpoints
     {
         var group = app.MapGroup("/api/books");
 
-        group.MapGet("/", async (IBookService bookService) =>
+        group.MapGet("/", async (
+            string? author,
+            string? title,
+            int? year,
+            bool? available,
+            IBookService bookService) =>
         {
-            var books = await bookService.GetAllAsync();
-            return Results.Ok(books);
+            var hasFilter = author is not null || title is not null || year is not null || available is not null;
+
+            if (!hasFilter)
+            {
+                var all = await bookService.GetAllAsync();
+                return Results.Ok(all);
+            }
+
+            var filter = new BookFilter
+            {
+                Author = author,
+                Title = title,
+                PublishedYear = year,
+                IsAvailable = available
+            };
+            var filtered = await bookService.GetFilteredAsync(filter);
+            return Results.Ok(filtered);
         });
 
         group.MapGet("/{id:guid}", async (Guid id, IBookService bookService) =>

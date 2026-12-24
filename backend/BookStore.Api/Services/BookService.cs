@@ -20,6 +20,25 @@ public class BookService : IBookService
         return books ?? new List<Book>();
     }
 
+    public async Task<List<Book>> GetFilteredAsync(BookFilter filter)
+    {
+        var books = await GetAllAsync();
+
+        if (filter.Author is not null)
+            books = books.Where(b => b.Author.Contains(filter.Author, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        if (filter.Title is not null)
+            books = books.Where(b => b.Title.Contains(filter.Title, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        if (filter.PublishedYear is not null)
+            books = books.Where(b => b.PublishedYear == filter.PublishedYear).ToList();
+
+        if (filter.IsAvailable is not null)
+            books = books.Where(b => b.IsAvailable == filter.IsAvailable).ToList();
+
+        return books;
+    }
+
     public async Task<Book?> GetByIdAsync(Guid id)
     {
         var books = await GetAllAsync();
