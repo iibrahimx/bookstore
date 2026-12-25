@@ -18,7 +18,7 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
         var query = _db.Books.AsQueryable();
 
         if (filter.Author is not null)
-            query = query.Where(b => EF.Functions.Like(b.Author, $"%{filter.Author}%"));
+            query = query.Where(b => EF.Functions.Like(b.Author.Name, $"%{filter.Author}%"));
 
         if (filter.Title is not null)
             query = query.Where(b => EF.Functions.Like(b.Title, $"%{filter.Title}%"));
@@ -55,8 +55,8 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
         if (field.Title is not null)
             existing.Title = field.Title;
 
-        if (field.Author is not null)
-            existing.Author = field.Author;
+        // if (field.Author is not null)
+        //     existing.Author = field.Author;
 
         if (field.Price is not null)
             existing.Price = field.Price.Value;

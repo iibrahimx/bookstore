@@ -46,7 +46,7 @@ public static class BookEndpoints
             var book = new Book
             {
                 Title = dto.Title,
-                Author = dto.Author,
+                // Author = dto.Author,
                 Price = dto.Price,
                 PublishedYear = dto.PublishedYear,
                 IsAvailable = dto.IsAvailable

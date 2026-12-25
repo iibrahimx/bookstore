@@ -1,3 +1,5 @@
+using BookStore.Api.Models.Authors;
+
 namespace BookStore.Api.Models.Books;
 
 // Represents a book in the store. This is the shape of the data
@@ -6,8 +8,10 @@ public class Book
 {
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;
-    public string Author { get; set; } = string.Empty;
     public decimal Price { get; set; }
     public int PublishedYear { get; set; }
     public bool IsAvailable { get; set; }
+
+    public Guid AuthorId { get; set; }
+    public Author Author { get; set; } = null!;
 }
