@@ -45,12 +45,12 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
         return book;
     }
 
-    public async Task<bool> UpdateAsync(Guid id, UpdateBookField field)
+    public async Task<Book?> UpdateAsync(Guid id, UpdateBookField field)
     {
         var existing = await _db.Books.FirstOrDefaultAsync(b => b.Id == id);
 
         if (existing is null)
-            return false;
+            return null;
 
         if (field.Title is not null)
             existing.Title = field.Title;
@@ -69,7 +69,7 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
 
         await _db.SaveChangesAsync();
 
-        return true;
+        return existing;
     }
 
     public async Task<bool> DeleteAsync(Guid id)

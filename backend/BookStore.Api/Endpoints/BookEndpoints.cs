@@ -85,8 +85,8 @@ public static class BookEndpoints
 
             var updated = await bookService.UpdateAsync(id, field);
 
-            return updated
-                ? Results.NoContent()
+            return updated is not null
+                ? Results.Ok(updated)
                 : Results.NotFound();
         });
 
