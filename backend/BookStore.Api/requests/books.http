@@ -1,0 +1,16 @@
+@baseUrl = http://localhost:5147/api
+
+### GET all books
+GET {{baseUrl}}/books
+
+### GET filtered books
+GET http://localhost:5147/api/books?author=hunt
+
+### UPDATE a book
+PATCH {{baseUrl}}/books/33333333-3333-3333-3333-333333333333
+Content-Type: application/json
+
+{"title":"The Pragmatic Programmer, 2nd Ed"}
+
+### GET book by id
+GET {{baseUrl}}/books/33333333-3333-3333-3333-333333333333

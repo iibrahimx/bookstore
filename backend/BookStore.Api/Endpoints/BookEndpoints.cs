@@ -1,5 +1,5 @@
 using BookStore.Api.Models.Books;
-using BookStore.Api.Services;
+using BookStore.Api.Services.Books;
 
 namespace BookStore.Api.Endpoints;
 
@@ -55,18 +55,39 @@ public static class BookEndpoints
             return Results.Created($"/api/books/{created.Id}", created);
         });
 
-        group.MapPut("/{id:guid}", async (Guid id, UpdateBookDto dto, IBookService bookService) =>
+        group.MapPatch("/{id:guid}", async (
+            Guid id,
+            UpdateBookDto dto,
+            IBookService bookService) =>
         {
-            var book = new Book
+            if (dto.Title is null &&
+                dto.Author is null &&
+                dto.Price is null &&
+                dto.PublishedYear is null &&
+                dto.IsAvailable is null)
             {
-                Title = dto.Title,
-                Author = dto.Author,
-                Price = dto.Price,
-                PublishedYear = dto.PublishedYear,
-                IsAvailable = dto.IsAvailable
-            };
-            var updated = await bookService.UpdateAsync(id, book);
-            return updated ? Results.NoContent() : Results.NotFound();
+                return Results.BadRequest("At least one field must be provided.");
+            }
+
+            if (dto.Title is not null && string.IsNullOrWhiteSpace(dto.Title))
+                return Results.BadRequest("Title cannot be empty.");
+
+            if (dto.Author is not null && string.IsNullOrWhiteSpace(dto.Author))
+                return Results.BadRequest("Author cannot be empty.");
+
+            var field = new UpdateBookField(
+                dto.Title,
+                dto.Author,
+                dto.Price,
+                dto.PublishedYear,
+                dto.IsAvailable
+            );
+
+            var updated = await bookService.UpdateAsync(id, field);
+
+            return updated
+                ? Results.NoContent()
+                : Results.NotFound();
         });
 
         group.MapDelete("/{id:guid}", async (Guid id, IBookService bookService) =>

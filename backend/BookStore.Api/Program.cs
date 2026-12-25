@@ -1,11 +1,36 @@
+using BookStore.Api.Data;
 using BookStore.Api.Endpoints;
-using BookStore.Api.Services;
+using BookStore.Api.Services.Books;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton<IBookService>(sp => new BookService("Data/books.json"));
+var databasePath = Path.Combine(
+    builder.Environment.ContentRootPath,
+    "Data",
+    "bookstore.db"
+);
+
+builder.Services.AddDbContext<BookStoreDbContext>(options =>
+    options.UseSqlite($"Data Source={databasePath}"));
+
+// Register services.
+builder.Services.AddScoped<IBookService, BookServiceDb>();
+
+// Swagger.
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// Initialise database.
+await DatabaseInitializer.InitializeAsync(app.Services);
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.MapGet("/health", () => "Hello World!");
 

@@ -1,6 +1,6 @@
 using BookStore.Api.Models.Books;
 
-namespace BookStore.Api.Services;
+namespace BookStore.Api.Services.Books;
 
 public interface IBookService
 {
@@ -8,6 +8,6 @@ public interface IBookService
     Task<List<Book>> GetFilteredAsync(BookFilter filter);
     Task<Book?> GetByIdAsync(Guid id);
     Task<Book> AddAsync(Book book);
-    Task<bool> UpdateAsync(Guid id, Book book);
+    Task<bool> UpdateAsync(Guid id, UpdateBookField field);
     Task<bool> DeleteAsync(Guid id);
 }

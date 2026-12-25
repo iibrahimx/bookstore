@@ -20,3 +20,8 @@ Thumbs.db
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
