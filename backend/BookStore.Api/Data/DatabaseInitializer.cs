@@ -15,7 +15,8 @@ public static class DatabaseInitializer
         // Ensure the database schema is up to date.
         await db.Database.MigrateAsync();
 
-        // Seed initial data.
+        // Seed authors first, then books (FK dependency).
+        await AuthorSeeder.SeedAsync(db);
         await BookSeeder.SeedAsync(db);
     }
 }
