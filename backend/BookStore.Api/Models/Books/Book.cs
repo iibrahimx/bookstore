@@ -1,4 +1,5 @@
 using BookStore.Api.Models.Authors;
+using BookStore.Api.Models.Categories;
 
 namespace BookStore.Api.Models.Books;
 
@@ -14,4 +15,5 @@ public class Book
 
     public Guid AuthorId { get; set; }
     public Author Author { get; set; } = null!;
+    public List<Category> Categories { get; set; } = [];
 }
