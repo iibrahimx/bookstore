@@ -5,5 +5,6 @@ public record UpdateBookField(
     Guid? AuthorId,
     decimal? Price,
     int? PublishedYear,
-    bool? IsAvailable
+    bool? IsAvailable,
+    List<Guid>? CategoryIds
 );

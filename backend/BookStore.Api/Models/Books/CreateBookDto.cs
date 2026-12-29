@@ -7,4 +7,5 @@ public class CreateBookDto
     public decimal Price { get; set; }
     public int PublishedYear { get; set; }
     public bool IsAvailable { get; set; }
+    public List<Guid> CategoryIds { get; set; } = [];
 }

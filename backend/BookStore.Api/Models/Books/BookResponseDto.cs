@@ -9,4 +9,5 @@ public class BookResponseDto
     public bool IsAvailable { get; set; }
     public Guid AuthorId { get; set; }
     public string AuthorName { get; set; } = string.Empty;
+    public List<string> CategoryNames { get; set; } = [];
 }
