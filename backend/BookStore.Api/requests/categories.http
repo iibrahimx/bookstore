@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:5147/api
+
+### GET all books to ocnfirm each book have categoryNames array
+GET {{baseUrl}}/books
+
+### GET categories
+GET {{baseUrl}}/categories
+
+### GET a category
+GET {{baseUrl}}/categories/11111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+
+### POST create new category
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{"name":"Fantasy","description":"Fantasy works"}
+
+### UPDATE a category
+PATCH {{baseUrl}}/categories/85c42398-512a-4d2c-bb14-66cdb9818aa9
+Content-Type: application/json
+
+{"name":"Fantasy Fiction"}
+
+### POST create a new book with a category
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "title":"Test Book",
+  "authorId":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "price":19.99,
+  "publishedYear":2024,
+  "isAvailable":true,
+  "categoryIds":["85c42398-512a-4d2c-bb14-66cdb9818aa9"]
+}
+
+### POST create a new book with an invalid category
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "title":"Test Book",
+  "authorId":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "price":19.99,
+  "publishedYear":2024,
+  "isAvailable":true,
+  "categoryIds":["99999999-9999-9999-9999-999999999999"]
+}
+
+### UPDATE a book with new categories
+PATCH {{baseUrl}}/books/1936d0b4-9e53-427b-a430-c2b65d377403
+Content-Type: application/json
+
+{"categoryIds":["22222222-aaaa-aaaa-aaaa-aaaaaaaaaaaa","33333333-aaaa-aaaa-aaaa-aaaaaaaaaaaa"]}
+
+### UPDATE a book with no categories to clear it
+PATCH {{baseUrl}}/books/1936d0b4-9e53-427b-a430-c2b65d377403
+Content-Type: application/json
+
+{"categoryIds":[]}
+
+### DELETE a book
+DELETE {{baseUrl}}/books/1936d0b4-9e53-427b-a430-c2b65d377403
