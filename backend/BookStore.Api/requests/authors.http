@@ -1,0 +1,40 @@
+@baseUrl = http://localhost:5147/api
+
+### GET all authors
+GET {{baseUrl}}/authors
+
+### GET author by id
+GET {{baseUrl}}/authors/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+
+### GET a missing author
+GET {{baseUrl}}/authors/99999999-9999-9999-9999-999999999999
+
+### POST create an author
+POST {{baseUrl}}/authors
+Content-Type: application/json
+
+{"name": "Test Author", "bio": "A test bio"}
+
+### POST create an author with empty name
+POST {{baseUrl}}/authors
+Content-Type: application/json
+
+{"name": " "}
+
+### UPDATE an author
+PATCH {{baseUrl}}/authors/d2872f5d-76c4-45da-9760-16410d27e2e9
+Content-Type: application/json
+
+{"name": "Renamed Author"}
+
+### UPDATE an author with no body
+PATCH {{baseUrl}}/authors/d2872f5d-76c4-45da-9760-16410d27e2e9
+Content-Type: application/json
+
+{}
+
+### DELETE authors with
+DELETE {{baseUrl}}/authors/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+
+### DELETE authors with
+DELETE {{baseUrl}}/authors/d2872f5d-76c4-45da-9760-16410d27e2e9

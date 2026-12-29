@@ -1,0 +1,55 @@
+using BookStore.Api.Data;
+using BookStore.Api.Models.Authors;
+using Microsoft.EntityFrameworkCore;
+
+namespace BookStore.Api.Services.Authors;
+
+public class AuthorServiceDb(BookStoreDbContext db) : IAuthorService
+{
+    private readonly BookStoreDbContext _db = db;
+
+    public async Task<List<Author>> GetAllAsync()
+    {
+        return await _db.Authors.ToListAsync();
+    }
+
+    public async Task<Author?> GetByIdAsync(Guid id)
+    {
+        return await _db.Authors.FirstOrDefaultAsync(a => a.Id == id);
+    }
+
+    public async Task<Author> AddAsync(Author author)
+    {
+        author.Id = Guid.NewGuid();
+        _db.Authors.Add(author);
+        await _db.SaveChangesAsync();
+        return author;
+    }
+
+    public async Task<Author?> UpdateAsync(Guid id, UpdateAuthorField field)
+    {
+        var existing = await _db.Authors.FirstOrDefaultAsync(a => a.Id == id);
+        if (existing is null)
+            return null;
+
+        if (field.Name is not null)
+            existing.Name = field.Name;
+
+        if (field.Bio is not null)
+            existing.Bio = field.Bio;
+
+        await _db.SaveChangesAsync();
+        return existing;
+    }
+
+    public async Task<bool> DeleteAsync(Guid id)
+    {
+        var existing = await _db.Authors.FirstOrDefaultAsync(a => a.Id == id);
+        if (existing is null)
+            return false;
+
+        _db.Authors.Remove(existing);
+        await _db.SaveChangesAsync();
+        return true;
+    }
+}

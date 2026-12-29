@@ -1,5 +1,6 @@
 using BookStore.Api.Data;
 using BookStore.Api.Endpoints;
+using BookStore.Api.Services.Authors;
 using BookStore.Api.Services.Books;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,7 @@ builder.Services.AddDbContext<BookStoreDbContext>(options =>
 
 // Register services.
 builder.Services.AddScoped<IBookService, BookServiceDb>();
+builder.Services.AddScoped<IAuthorService, AuthorServiceDb>();
 
 // Swagger.
 builder.Services.AddEndpointsApiExplorer();
@@ -35,5 +37,6 @@ if (app.Environment.IsDevelopment())
 app.MapGet("/health", () => "Hello World!");
 
 app.MapBookEndpoints();
+app.MapAuthorEndpoints();
 
 app.Run();
