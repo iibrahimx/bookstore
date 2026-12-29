@@ -1,3 +1,4 @@
+using BookStore.Api.Models.Books;
 namespace BookStore.Api.Models.Authors;
 
 // API response shape for an author.
@@ -8,14 +9,4 @@ public class AuthorResponseDto
     public string Name { get; set; } = string.Empty;
     public string? Bio { get; set; }
     public List<BookSummaryDto> Books { get; set; } = [];
-}
-
-// Minimal book shape used inside AuthorResponseDto.
-public class BookSummaryDto
-{
-    public Guid Id { get; set; }
-    public string Title { get; set; } = string.Empty;
-    public decimal Price { get; set; }
-    public int PublishedYear { get; set; }
-    public bool IsAvailable { get; set; }
 }
