@@ -4,13 +4,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookStore.Api.Services.Books;
 
-public class BookServiceDb(BookStoreDbContext db) : IBookService
+public class BookServiceDb : IBookService
 {
-    private readonly BookStoreDbContext _db = db;
+    private readonly BookStoreDbContext _db;
+
+    public BookServiceDb(BookStoreDbContext db)
+    {
+        _db = db;
+    }
 
     public async Task<List<Book>> GetAllAsync()
     {
-        return await _db.Books.Include(b => b.Author).ToListAsync();
+        return await _db.Books
+            .Include(b => b.Author)
+            .Include(b => b.Categories)
+            .ToListAsync();
     }
 
     public async Task<List<Book>> GetFilteredAsync(BookFilter filter)
@@ -29,19 +37,40 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
         if (filter.IsAvailable is not null)
             query = query.Where(b => b.IsAvailable == filter.IsAvailable);
 
-        return await query.Include(b => b.Author).ToListAsync();
+        return await query
+            .Include(b => b.Author)
+            .Include(b => b.Categories)
+            .ToListAsync();
     }
 
     public async Task<Book?> GetByIdAsync(Guid id)
     {
         return await _db.Books
             .Include(b => b.Author)
+            .Include(b => b.Categories)
             .FirstOrDefaultAsync(b => b.Id == id);
     }
 
     public async Task<Book> AddAsync(Book book)
     {
         book.Id = Guid.NewGuid();
+
+        // Load the Category entities for the IDs the client sent.
+        // If CategoryIds is empty, no categories to load.
+        if (book.Categories.Count > 0)
+        {
+            var categoryIds = book.Categories.Select(c => c.Id).ToList();
+            var categories = await _db.Categories
+                .Where(c => categoryIds.Contains(c.Id))
+                .ToListAsync();
+
+            // Verify every requested category exists.
+            if (categories.Count != categoryIds.Count)
+                throw new InvalidOperationException("One or more categories not found.");
+
+            book.Categories = categories;
+        }
+
         _db.Books.Add(book);
         await _db.SaveChangesAsync();
 
@@ -51,7 +80,10 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
 
     public async Task<Book?> UpdateAsync(Guid id, UpdateBookField field)
     {
-        var existing = await _db.Books.FirstOrDefaultAsync(b => b.Id == id);
+        var existing = await _db.Books
+            .Include(b => b.Author)
+            .Include(b => b.Categories)
+            .FirstOrDefaultAsync(b => b.Id == id);
 
         if (existing is null)
             return null;
@@ -70,6 +102,23 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
 
         if (field.IsAvailable is not null)
             existing.IsAvailable = field.IsAvailable.Value;
+
+        // If the client sent CategoryIds, replace the associations.
+        if (field.CategoryIds is not null)
+        {
+            var categoryIds = field.CategoryIds.ToList();
+            var categories = await _db.Categories
+                .Where(c => categoryIds.Contains(c.Id))
+                .ToListAsync();
+
+            if (categories.Count != categoryIds.Count)
+                throw new InvalidOperationException("One or more categories not found.");
+
+            // Replace the collection — EF Core removes old join rows, adds new ones.
+            existing.Categories.Clear();
+            foreach (var category in categories)
+                existing.Categories.Add(category);
+        }
 
         await _db.SaveChangesAsync();
 

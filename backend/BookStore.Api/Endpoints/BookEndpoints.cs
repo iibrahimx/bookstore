@@ -1,4 +1,5 @@
 using BookStore.Api.Models.Books;
+using BookStore.Api.Models.Categories;
 using BookStore.Api.Services.Books;
 using Microsoft.EntityFrameworkCore;
 
@@ -50,7 +51,10 @@ public static class BookEndpoints
                 AuthorId = dto.AuthorId,
                 Price = dto.Price,
                 PublishedYear = dto.PublishedYear,
-                IsAvailable = dto.IsAvailable
+                IsAvailable = dto.IsAvailable,
+                Categories = dto.CategoryIds
+                    .Select(cid => new Category { Id = cid })
+                    .ToList()
             };
 
             try
@@ -61,6 +65,10 @@ public static class BookEndpoints
             catch (DbUpdateException)
             {
                 return Results.BadRequest($"Author {dto.AuthorId} does not exist.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.BadRequest(ex.Message);
             }
         });
 
@@ -73,7 +81,8 @@ public static class BookEndpoints
                 dto.AuthorId is null &&
                 dto.Price is null &&
                 dto.PublishedYear is null &&
-                dto.IsAvailable is null)
+                dto.IsAvailable is null &&
+                dto.CategoryIds is null)
             {
                 return Results.BadRequest("At least one field must be provided.");
             }
@@ -89,7 +98,8 @@ public static class BookEndpoints
                 dto.AuthorId,
                 dto.Price,
                 dto.PublishedYear,
-                dto.IsAvailable
+                dto.IsAvailable,
+                dto.CategoryIds
             );
 
             try
@@ -100,6 +110,10 @@ public static class BookEndpoints
             catch (DbUpdateException)
             {
                 return Results.BadRequest($"Author {dto.AuthorId} does not exist.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.BadRequest(ex.Message);
             }
         });
 
@@ -119,6 +133,7 @@ public static class BookEndpoints
         PublishedYear = book.PublishedYear,
         IsAvailable = book.IsAvailable,
         AuthorId = book.AuthorId,
-        AuthorName = book.Author?.Name ?? string.Empty
+        AuthorName = book.Author?.Name ?? string.Empty,
+        CategoryNames = book.Categories.Select(c => c.Name).ToList()
     };
 }
