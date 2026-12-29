@@ -11,6 +11,10 @@ public static class BookSeeder
         if (await db.Books.AnyAsync())
             return;
 
+        // Load categories so we can assign them to books.
+        // Categories must have been seeded already (CategorySeeder runs before us).
+        var categories = await db.Categories.ToDictionaryAsync(c => c.Name);
+
         var books = new List<Book>
         {
             new()
@@ -20,7 +24,8 @@ public static class BookSeeder
                 AuthorId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
                 Price = 12.99m,
                 PublishedYear = 1958,
-                IsAvailable = true
+                IsAvailable = true,
+                Categories = [categories["Fiction"], categories["Classic"], categories["African Literature"]]
             },
             new()
             {
@@ -29,7 +34,8 @@ public static class BookSeeder
                 AuthorId = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
                 Price = 15.50m,
                 PublishedYear = 2006,
-                IsAvailable = true
+                IsAvailable = true,
+                Categories = [categories["Fiction"], categories["African Literature"]]
             },
             new()
             {
@@ -38,7 +44,8 @@ public static class BookSeeder
                 AuthorId = Guid.Parse("cccccccc-cccc-cccc-cccc-cccccccccccc"),
                 Price = 39.99m,
                 PublishedYear = 1999,
-                IsAvailable = true
+                IsAvailable = true,
+                Categories = [categories["Programming"]]
             },
             new()
             {
@@ -47,7 +54,8 @@ public static class BookSeeder
                 AuthorId = Guid.Parse("dddddddd-dddd-dddd-dddd-dddddddddddd"),
                 Price = 34.50m,
                 PublishedYear = 2008,
-                IsAvailable = true
+                IsAvailable = true,
+                Categories = [categories["Programming"]]
             },
             new()
             {
@@ -56,7 +64,8 @@ public static class BookSeeder
                 AuthorId = Guid.Parse("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"),
                 Price = 18.00m,
                 PublishedYear = 1965,
-                IsAvailable = true
+                IsAvailable = true,
+                Categories = [categories["Science Fiction"], categories["Classic"]]
             }
         };
 
