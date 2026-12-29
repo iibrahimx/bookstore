@@ -13,13 +13,13 @@ public static class AuthorEndpoints
         group.MapGet("/", async (IAuthorService authorService) =>
         {
             var authors = await authorService.GetAllAsync();
-            return Results.Ok(authors);
+            return Results.Ok(authors.Select(ToDto));
         });
 
         group.MapGet("/{id:guid}", async (Guid id, IAuthorService authorService) =>
         {
             var author = await authorService.GetByIdAsync(id);
-            return author is null ? Results.NotFound() : Results.Ok(author);
+            return author is null ? Results.NotFound() : Results.Ok(ToDto(author));
         });
 
         group.MapPost("/", async (CreateAuthorDto dto, IAuthorService authorService) =>
@@ -34,7 +34,7 @@ public static class AuthorEndpoints
             };
 
             var created = await authorService.AddAsync(author);
-            return Results.Created($"/api/authors/{created.Id}", created);
+            return Results.Created($"/api/authors/{created.Id}", ToDto(created));
         });
 
         group.MapPatch("/{id:guid}", async (
@@ -54,7 +54,7 @@ public static class AuthorEndpoints
             );
 
             var updated = await authorService.UpdateAsync(id, field);
-            return updated is null ? Results.NotFound() : Results.Ok(updated);
+            return updated is null ? Results.NotFound() : Results.Ok(ToDto(updated));
         });
 
         group.MapDelete("/{id:guid}", async (Guid id, IAuthorService authorService) =>
@@ -71,4 +71,19 @@ public static class AuthorEndpoints
             }
         });
     }
+
+    private static AuthorResponseDto ToDto(Author author) => new()
+    {
+        Id = author.Id,
+        Name = author.Name,
+        Bio = author.Bio,
+        Books = author.Books.Select(b => new BookSummaryDto
+        {
+            Id = b.Id,
+            Title = b.Title,
+            Price = b.Price,
+            PublishedYear = b.PublishedYear,
+            IsAvailable = b.IsAvailable
+        }).ToList()
+    };
 }

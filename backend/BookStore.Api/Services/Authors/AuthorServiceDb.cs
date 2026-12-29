@@ -10,12 +10,14 @@ public class AuthorServiceDb(BookStoreDbContext db) : IAuthorService
 
     public async Task<List<Author>> GetAllAsync()
     {
-        return await _db.Authors.ToListAsync();
+        return await _db.Authors.Include(a => a.Books).ToListAsync();
     }
 
     public async Task<Author?> GetByIdAsync(Guid id)
     {
-        return await _db.Authors.FirstOrDefaultAsync(a => a.Id == id);
+        return await _db.Authors
+            .Include(a => a.Books)
+            .FirstOrDefaultAsync(a => a.Id == id);
     }
 
     public async Task<Author> AddAsync(Author author)
@@ -39,6 +41,9 @@ public class AuthorServiceDb(BookStoreDbContext db) : IAuthorService
             existing.Bio = field.Bio;
 
         await _db.SaveChangesAsync();
+
+        // Reload Books so the response DTO can include them.
+        await _db.Entry(existing).Collection(a => a.Books).LoadAsync();
         return existing;
     }
 

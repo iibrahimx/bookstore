@@ -10,7 +10,7 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
 
     public async Task<List<Book>> GetAllAsync()
     {
-        return await _db.Books.ToListAsync();
+        return await _db.Books.Include(b => b.Author).ToListAsync();
     }
 
     public async Task<List<Book>> GetFilteredAsync(BookFilter filter)
@@ -29,12 +29,14 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
         if (filter.IsAvailable is not null)
             query = query.Where(b => b.IsAvailable == filter.IsAvailable);
 
-        return await query.ToListAsync();
+        return await query.Include(b => b.Author).ToListAsync();
     }
 
     public async Task<Book?> GetByIdAsync(Guid id)
     {
-        return await _db.Books.FirstOrDefaultAsync(b => b.Id == id);
+        return await _db.Books
+            .Include(b => b.Author)
+            .FirstOrDefaultAsync(b => b.Id == id);
     }
 
     public async Task<Book> AddAsync(Book book)
@@ -42,6 +44,8 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
         book.Id = Guid.NewGuid();
         _db.Books.Add(book);
         await _db.SaveChangesAsync();
+
+        await _db.Entry(book).Reference(b => b.Author).LoadAsync();
         return book;
     }
 
@@ -55,8 +59,8 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
         if (field.Title is not null)
             existing.Title = field.Title;
 
-        // if (field.Author is not null)
-        //     existing.Author = field.Author;
+        if (field.AuthorId is not null)
+            existing.AuthorId = field.AuthorId.Value;
 
         if (field.Price is not null)
             existing.Price = field.Price.Value;
@@ -69,6 +73,7 @@ public class BookServiceDb(BookStoreDbContext db) : IBookService
 
         await _db.SaveChangesAsync();
 
+        await _db.Entry(existing).Reference(b => b.Author).LoadAsync();
         return existing;
     }
 

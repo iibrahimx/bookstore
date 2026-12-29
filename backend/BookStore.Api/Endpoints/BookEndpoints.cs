@@ -1,5 +1,6 @@
 using BookStore.Api.Models.Books;
 using BookStore.Api.Services.Books;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookStore.Api.Endpoints;
 
@@ -21,7 +22,7 @@ public static class BookEndpoints
             if (!hasFilter)
             {
                 var all = await bookService.GetAllAsync();
-                return Results.Ok(all);
+                return Results.Ok(all.Select(ToDto));
             }
 
             var filter = new BookFilter
@@ -32,13 +33,13 @@ public static class BookEndpoints
                 IsAvailable = available
             };
             var filtered = await bookService.GetFilteredAsync(filter);
-            return Results.Ok(filtered);
+            return Results.Ok(filtered.Select(ToDto));
         });
 
         group.MapGet("/{id:guid}", async (Guid id, IBookService bookService) =>
         {
             var book = await bookService.GetByIdAsync(id);
-            return book is null ? Results.NotFound() : Results.Ok(book);
+            return book is null ? Results.NotFound() : Results.Ok(ToDto(book));
         });
 
         group.MapPost("/", async (CreateBookDto dto, IBookService bookService) =>
@@ -46,13 +47,21 @@ public static class BookEndpoints
             var book = new Book
             {
                 Title = dto.Title,
-                // Author = dto.Author,
+                AuthorId = dto.AuthorId,
                 Price = dto.Price,
                 PublishedYear = dto.PublishedYear,
                 IsAvailable = dto.IsAvailable
             };
-            var created = await bookService.AddAsync(book);
-            return Results.Created($"/api/books/{created.Id}", created);
+
+            try
+            {
+                var created = await bookService.AddAsync(book);
+                return Results.Created($"/api/books/{created.Id}", ToDto(created));
+            }
+            catch (DbUpdateException)
+            {
+                return Results.BadRequest($"Author {dto.AuthorId} does not exist.");
+            }
         });
 
         group.MapPatch("/{id:guid}", async (
@@ -61,7 +70,7 @@ public static class BookEndpoints
             IBookService bookService) =>
         {
             if (dto.Title is null &&
-                dto.Author is null &&
+                dto.AuthorId is null &&
                 dto.Price is null &&
                 dto.PublishedYear is null &&
                 dto.IsAvailable is null)
@@ -72,22 +81,26 @@ public static class BookEndpoints
             if (dto.Title is not null && string.IsNullOrWhiteSpace(dto.Title))
                 return Results.BadRequest("Title cannot be empty.");
 
-            if (dto.Author is not null && string.IsNullOrWhiteSpace(dto.Author))
-                return Results.BadRequest("Author cannot be empty.");
+            if (dto.AuthorId is not null && dto.AuthorId == Guid.Empty)
+                return Results.BadRequest("AuthorId cannot be an empty GUID.");
 
             var field = new UpdateBookField(
                 dto.Title,
-                dto.Author,
+                dto.AuthorId,
                 dto.Price,
                 dto.PublishedYear,
                 dto.IsAvailable
             );
 
-            var updated = await bookService.UpdateAsync(id, field);
-
-            return updated is not null
-                ? Results.Ok(updated)
-                : Results.NotFound();
+            try
+            {
+                var updated = await bookService.UpdateAsync(id, field);
+                return updated is null ? Results.NotFound() : Results.Ok(ToDto(updated));
+            }
+            catch (DbUpdateException)
+            {
+                return Results.BadRequest($"Author {dto.AuthorId} does not exist.");
+            }
         });
 
         group.MapDelete("/{id:guid}", async (Guid id, IBookService bookService) =>
@@ -96,4 +109,16 @@ public static class BookEndpoints
             return deleted ? Results.NoContent() : Results.NotFound();
         });
     }
+
+    // Maps a Book entity to its API response shape — flattens Author to just a name.
+    private static BookResponseDto ToDto(Book book) => new()
+    {
+        Id = book.Id,
+        Title = book.Title,
+        Price = book.Price,
+        PublishedYear = book.PublishedYear,
+        IsAvailable = book.IsAvailable,
+        AuthorId = book.AuthorId,
+        AuthorName = book.Author?.Name ?? string.Empty
+    };
 }
