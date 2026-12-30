@@ -8,19 +8,24 @@ public static class UserEndpoints
 {
     public static void MapUserEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/users");
+        var group = app.MapGroup("/api/users")
+            .WithTags("Users");
 
         group.MapGet("/", async (IUserService userService) =>
         {
             var users = await userService.GetAllAsync();
             return Results.Ok(users.Select(ToDto));
-        });
+        })
+            .WithSummary("List users")
+            .WithDescription("Returns all users (without password hashes).");
 
         group.MapGet("/{id:guid}", async (Guid id, IUserService userService) =>
         {
             var user = await userService.GetByIdAsync(id);
             return user is null ? Results.NotFound() : Results.Ok(ToDto(user));
-        });
+        })
+            .WithSummary("Get a user by ID")
+            .WithDescription("Returns a single user (without password hash).");
 
         group.MapPost("/", async (CreateUserDto dto, IUserService userService) =>
         {
@@ -30,14 +35,15 @@ public static class UserEndpoints
             if (string.IsNullOrWhiteSpace(dto.Name))
                 return Results.BadRequest("Name is required.");
 
-            if (string.IsNullOrWhiteSpace(dto.Password) || dto.Password.Length < 8)
-                return Results.BadRequest("Password must be at least 8 characters.");
+            var passwordError = PasswordValidator.Validate(dto.Password);
+            if (passwordError is not null)
+                return Results.BadRequest(passwordError);
 
             var user = new User
             {
                 Email = dto.Email.Trim().ToLowerInvariant(),
                 Name = dto.Name.Trim(),
-                
+
                 PasswordHash = dto.Password
             };
 
@@ -50,7 +56,9 @@ public static class UserEndpoints
             {
                 return Results.Conflict("Email already exists.");
             }
-        });
+        })
+            .WithSummary("Create a user")
+            .WithDescription("Creates a new user with a strong password. Email must be unique.");
 
         group.MapPatch("/{id:guid}", async (
             Guid id,
@@ -80,13 +88,17 @@ public static class UserEndpoints
             {
                 return Results.Conflict("Email already exists.");
             }
-        });
+        })
+            .WithSummary("Update a user (partial)")
+            .WithDescription("Partially updates a user. Password changes use a separate endpoint.");
 
         group.MapDelete("/{id:guid}", async (Guid id, IUserService userService) =>
         {
             var deleted = await userService.DeleteAsync(id);
             return deleted ? Results.NoContent() : Results.NotFound();
-        });
+        })
+            .WithSummary("Delete a user")
+            .WithDescription("Deletes a user by ID.");
     }
 
     private static UserResponseDto ToDto(User user) => new()
