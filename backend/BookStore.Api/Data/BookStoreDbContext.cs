@@ -2,6 +2,7 @@ using BookStore.Api.Models.Authors;
 using BookStore.Api.Models.Books;
 using BookStore.Api.Models.Categories;
 using BookStore.Api.Models.Publishers;
+using BookStore.Api.Models.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookStore.Api.Data;
@@ -24,6 +25,10 @@ public class BookStoreDbContext(DbContextOptions<BookStoreDbContext> options) : 
             .WithMany(p => p.Books)
             .HasForeignKey(b => b.PublisherId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
     }
 
 
@@ -31,4 +36,5 @@ public class BookStoreDbContext(DbContextOptions<BookStoreDbContext> options) : 
     public DbSet<Author> Authors => Set<Author>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Publisher> Publishers => Set<Publisher>();
+    public DbSet<User> Users => Set<User>();
 }
