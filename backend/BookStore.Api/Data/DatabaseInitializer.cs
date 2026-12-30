@@ -20,5 +20,6 @@ public static class DatabaseInitializer
         await PublisherSeeder.SeedAsync(db);
         await CategorySeeder.SeedAsync(db);
         await BookSeeder.SeedAsync(db);
+        await UserSeeder.SeedAsync(db);
     }
 }
