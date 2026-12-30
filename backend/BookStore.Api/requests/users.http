@@ -1,0 +1,49 @@
+@baseUrl = http://localhost:5147/api
+
+### GET all users
+GET {{baseUrl}}/users
+
+### GET a user
+GET {{baseUrl}}/users/11111111-cccc-cccc-cccc-cccccccccccc
+
+### POST create a new user
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"email":"test@example.com","name":"Test User","password":"TestPass123"}
+
+### POST create a new user with existing email
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"email":"test@example.com","name":"Test User2","password":"TestPass123"}
+
+### POST create a new user with short password
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"email":"x@y.com","name":"X","password":"abc"}
+
+### POST create a new user with no email
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"name":"X","password":"abc"}
+
+### UPDATE a user
+PATCH {{baseUrl}}/users/35ab2803-b54b-4d6b-bc50-2d1790a4d170
+Content-Type: application/json
+
+{"name":"Renamed"}
+
+### UPDATE a user
+PATCH {{baseUrl}}/users/35ab2803-b54b-4d6b-bc50-2d1790a4d170
+Content-Type: application/json
+
+{"email":"TEST@EXAMPLE.COM"}
+
+### DELETE a user
+DELETE {{baseUrl}}/users/35ab2803-b54b-4d6b-bc50-2d1790a4d170
+
+### GET a user
+GET {{baseUrl}}/users/35ab2803-b54b-4d6b-bc50-2d1790a4d170
