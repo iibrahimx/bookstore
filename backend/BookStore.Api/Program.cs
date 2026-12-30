@@ -4,6 +4,7 @@ using BookStore.Api.Services.Authors;
 using BookStore.Api.Services.Books;
 using BookStore.Api.Services.Categories;
 using BookStore.Api.Services.Publishers;
+using BookStore.Api.Services.Users;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,6 +23,7 @@ builder.Services.AddScoped<IBookService, BookServiceDb>();
 builder.Services.AddScoped<IAuthorService, AuthorServiceDb>();
 builder.Services.AddScoped<ICategoryService, CategoryServiceDb>();
 builder.Services.AddScoped<IPublisherService, PublisherServiceDb>();
+builder.Services.AddScoped<IUserService, UserServiceDb>();
 
 // Swagger.
 builder.Services.AddEndpointsApiExplorer();
@@ -44,5 +46,6 @@ app.MapBookEndpoints();
 app.MapAuthorEndpoints();
 app.MapCategoryEndpoints();
 app.MapPublisherEndpoints();
+app.MapUserEndpoints();
 
 app.Run();
