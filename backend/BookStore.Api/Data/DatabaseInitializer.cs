@@ -17,6 +17,7 @@ public static class DatabaseInitializer
 
         // Seed authors first, then books (FK dependency).
         await AuthorSeeder.SeedAsync(db);
+        await PublisherSeeder.SeedAsync(db);
         await CategorySeeder.SeedAsync(db);
         await BookSeeder.SeedAsync(db);
     }
