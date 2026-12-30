@@ -54,7 +54,8 @@ public static class BookEndpoints
                 IsAvailable = dto.IsAvailable,
                 Categories = dto.CategoryIds
                     .Select(cid => new Category { Id = cid })
-                    .ToList()
+                    .ToList(),
+                PublisherId = dto.PublisherId,
             };
 
             try
@@ -82,7 +83,8 @@ public static class BookEndpoints
                 dto.Price is null &&
                 dto.PublishedYear is null &&
                 dto.IsAvailable is null &&
-                dto.CategoryIds is null)
+                dto.CategoryIds is null &&
+                dto.PublisherId is null)
             {
                 return Results.BadRequest("At least one field must be provided.");
             }
@@ -99,7 +101,8 @@ public static class BookEndpoints
                 dto.Price,
                 dto.PublishedYear,
                 dto.IsAvailable,
-                dto.CategoryIds
+                dto.CategoryIds,
+                dto.PublisherId
             );
 
             try
@@ -134,6 +137,8 @@ public static class BookEndpoints
         IsAvailable = book.IsAvailable,
         AuthorId = book.AuthorId,
         AuthorName = book.Author?.Name ?? string.Empty,
-        CategoryNames = book.Categories.Select(c => c.Name).ToList()
+        CategoryNames = book.Categories.Select(c => c.Name).ToList(),
+        PublisherId = book.PublisherId,
+        PublisherName = book.Publisher?.Name
     };
 }

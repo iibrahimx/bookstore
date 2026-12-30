@@ -10,4 +10,6 @@ public class BookResponseDto
     public Guid AuthorId { get; set; }
     public string AuthorName { get; set; } = string.Empty;
     public List<string> CategoryNames { get; set; } = [];
+    public Guid? PublisherId { get; set; }
+    public string? PublisherName { get; set; }
 }

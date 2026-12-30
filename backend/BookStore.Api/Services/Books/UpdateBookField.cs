@@ -6,5 +6,6 @@ public record UpdateBookField(
     decimal? Price,
     int? PublishedYear,
     bool? IsAvailable,
-    List<Guid>? CategoryIds
+    List<Guid>? CategoryIds,
+    Guid? PublisherId
 );

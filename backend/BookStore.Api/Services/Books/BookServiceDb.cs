@@ -4,20 +4,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookStore.Api.Services.Books;
 
-public class BookServiceDb : IBookService
+public class BookServiceDb(BookStoreDbContext db) : IBookService
 {
-    private readonly BookStoreDbContext _db;
-
-    public BookServiceDb(BookStoreDbContext db)
-    {
-        _db = db;
-    }
+    private readonly BookStoreDbContext _db = db;
 
     public async Task<List<Book>> GetAllAsync()
     {
         return await _db.Books
             .Include(b => b.Author)
             .Include(b => b.Categories)
+            .Include(b => b.Publisher)
             .ToListAsync();
     }
 
@@ -40,6 +36,7 @@ public class BookServiceDb : IBookService
         return await query
             .Include(b => b.Author)
             .Include(b => b.Categories)
+            .Include(b => b.Publisher)
             .ToListAsync();
     }
 
@@ -48,12 +45,21 @@ public class BookServiceDb : IBookService
         return await _db.Books
             .Include(b => b.Author)
             .Include(b => b.Categories)
+            .Include(b => b.Publisher)
             .FirstOrDefaultAsync(b => b.Id == id);
     }
 
     public async Task<Book> AddAsync(Book book)
     {
         book.Id = Guid.NewGuid();
+
+        // Validate publisher if provided.
+        if (book.PublisherId is not null)
+        {
+            var publisherExists = await _db.Publishers.AnyAsync(p => p.Id == book.PublisherId);
+            if (!publisherExists)
+                throw new InvalidOperationException($"Publisher {book.PublisherId} does not exist.");
+        }
 
         // Load the Category entities for the IDs the client sent.
         // If CategoryIds is empty, no categories to load.
@@ -75,6 +81,10 @@ public class BookServiceDb : IBookService
         await _db.SaveChangesAsync();
 
         await _db.Entry(book).Reference(b => b.Author).LoadAsync();
+
+        if (book.PublisherId is not null)
+            await _db.Entry(book).Reference(b => b.Publisher).LoadAsync();
+
         return book;
     }
 
@@ -83,6 +93,7 @@ public class BookServiceDb : IBookService
         var existing = await _db.Books
             .Include(b => b.Author)
             .Include(b => b.Categories)
+            .Include(b => b.Publisher)
             .FirstOrDefaultAsync(b => b.Id == id);
 
         if (existing is null)
@@ -102,6 +113,14 @@ public class BookServiceDb : IBookService
 
         if (field.IsAvailable is not null)
             existing.IsAvailable = field.IsAvailable.Value;
+
+        if (field.PublisherId is not null)
+        {
+            var publisherExists = await _db.Publishers.AnyAsync(p => p.Id == field.PublisherId);
+            if (!publisherExists)
+                throw new InvalidOperationException($"Publisher {field.PublisherId} does not exist.");
+            existing.PublisherId = field.PublisherId.Value;
+        }
 
         // If the client sent CategoryIds, replace the associations.
         if (field.CategoryIds is not null)

@@ -8,4 +8,5 @@ public class CreateBookDto
     public int PublishedYear { get; set; }
     public bool IsAvailable { get; set; }
     public List<Guid> CategoryIds { get; set; } = [];
+    public Guid? PublisherId { get; set; }
 }
