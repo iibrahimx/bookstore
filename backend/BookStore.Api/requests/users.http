@@ -18,6 +18,42 @@ Content-Type: application/json
 
 {"email":"test@example.com","name":"Test User2","password":"TestPass123"}
 
+### POST create a new user to test password strength
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"email":"testuser@example.com","name":"Test User2","password":"Password1"}
+
+### POST create a new user to test password strength
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"email":"testuser@example.com","name":"Test User2","password":"Password12"}
+
+### POST create a new user to test password strength
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"email":"testuser@example.com","name":"Test User2","password":"password1!"}
+
+### POST create a new user to test password strength
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"email":"testuser@example.com","name":"Test User2","password":"PASSWORD1!"}
+
+### POST create a new user to test password strength
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"email":"testuser@example.com","name":"Test User2","password":"Passwordd!"}
+
+### POST create a new user to test password strength
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"email":"testuser@example.com","name":"Test User2","password":"Passw0rd1!"}
+
 ### POST create a new user with short password
 POST {{baseUrl}}/users
 Content-Type: application/json
