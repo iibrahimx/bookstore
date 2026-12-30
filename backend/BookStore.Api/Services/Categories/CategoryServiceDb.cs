@@ -13,6 +13,7 @@ public class CategoryServiceDb(BookStoreDbContext db) : ICategoryService
         return await _db.Categories
             .Include(c => c.Books)
                 .ThenInclude(b => b.Author)
+            .AsSplitQuery()
             .ToListAsync();
     }
 
@@ -47,12 +48,6 @@ public class CategoryServiceDb(BookStoreDbContext db) : ICategoryService
         await _db.SaveChangesAsync();
 
         // Load Books so the response DTO can include them.
-        await _db.Entry(existing).Collection(c => c.Books).LoadAsync();
-        // foreach (var book in existing.Books)
-        // {
-        //     await _db.Entry(book).Reference(b => b.Author).LoadAsync();
-        //     await _db.Entry(book).Collection(b => b.Categories).LoadAsync();
-        // }
         await _db.Entry(existing)
             .Collection(c => c.Books)
             .Query()

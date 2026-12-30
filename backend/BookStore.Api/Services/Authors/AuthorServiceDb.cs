@@ -13,6 +13,7 @@ public class AuthorServiceDb(BookStoreDbContext db) : IAuthorService
         return await _db.Authors
             .Include(a => a.Books)
                 .ThenInclude(b => b.Categories)
+            .AsSplitQuery()
             .ToListAsync();
     }
 
@@ -47,14 +48,6 @@ public class AuthorServiceDb(BookStoreDbContext db) : IAuthorService
         await _db.SaveChangesAsync();
 
         // Reload Books so the response DTO can include them.
-        await _db.Entry(existing).Collection(a => a.Books).LoadAsync();
-
-        // Then load navigations on each book in the collection:
-        // foreach (var book in existing.Books)
-        // {
-        //     await _db.Entry(book).Reference(b => b.Author).LoadAsync();
-        //     await _db.Entry(book).Collection(b => b.Categories).LoadAsync();
-        // }
         await _db.Entry(existing)
             .Collection(a => a.Books)
             .Query()
