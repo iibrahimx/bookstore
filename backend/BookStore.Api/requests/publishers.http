@@ -1,0 +1,33 @@
+@baseUrl = http://localhost:5147/api
+
+### GET all publishers
+GET {{baseUrl}}/publishers
+
+### GET an author
+GET {{baseUrl}}/authors/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+
+### POST create new publisher
+POST {{baseUrl}}/publishers
+Content-Type: application/json
+
+{"name":"Test Publisher","address":"Test Address"}
+
+### UPDATE a publisher
+PATCH {{baseUrl}}/publishers/7c65de1a-062e-4460-9f21-d43d73b12fb9
+Content-Type: application/json
+
+{"name":"Renamed Publisher"}
+
+### POST create a new book with a publisher
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "title":"Test Book",
+  "authorId":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "publisherId":"11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+  "price":19.99,
+  "publishedYear":2024,
+  "isAvailable":true,
+  "categoryIds":[]
+}
