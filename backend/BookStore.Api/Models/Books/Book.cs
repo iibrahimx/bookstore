@@ -1,5 +1,6 @@
 using BookStore.Api.Models.Authors;
 using BookStore.Api.Models.Categories;
+using BookStore.Api.Models.Publishers;
 
 namespace BookStore.Api.Models.Books;
 
@@ -16,4 +17,6 @@ public class Book
     public Guid AuthorId { get; set; }
     public Author Author { get; set; } = null!;
     public List<Category> Categories { get; set; } = [];
+    public Guid? PublisherId { get; set; }
+    public Publisher? Publisher { get; set; }
 }
