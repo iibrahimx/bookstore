@@ -75,7 +75,9 @@ public static class CategoryEndpoints
             Title = b.Title,
             Price = b.Price,
             PublishedYear = b.PublishedYear,
-            IsAvailable = b.IsAvailable
+            IsAvailable = b.IsAvailable,
+            AuthorName = b.Author?.Name ?? string.Empty,
+            CategoryNames = b.Categories.Select(c => c.Name).ToList()
         }).ToList()
     };
 }

@@ -8,4 +8,6 @@ public class BookSummaryDto
     public decimal Price { get; set; }
     public int PublishedYear { get; set; }
     public bool IsAvailable { get; set; }
+    public string AuthorName { get; set; } = string.Empty;
+    public List<string> CategoryNames { get; set; } = [];
 }

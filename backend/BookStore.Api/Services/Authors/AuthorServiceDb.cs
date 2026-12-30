@@ -10,13 +10,17 @@ public class AuthorServiceDb(BookStoreDbContext db) : IAuthorService
 
     public async Task<List<Author>> GetAllAsync()
     {
-        return await _db.Authors.Include(a => a.Books).ToListAsync();
+        return await _db.Authors
+            .Include(a => a.Books)
+                .ThenInclude(b => b.Categories)
+            .ToListAsync();
     }
 
     public async Task<Author?> GetByIdAsync(Guid id)
     {
         return await _db.Authors
             .Include(a => a.Books)
+                .ThenInclude(b => b.Categories)
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 
@@ -44,6 +48,18 @@ public class AuthorServiceDb(BookStoreDbContext db) : IAuthorService
 
         // Reload Books so the response DTO can include them.
         await _db.Entry(existing).Collection(a => a.Books).LoadAsync();
+
+        // Then load navigations on each book in the collection:
+        // foreach (var book in existing.Books)
+        // {
+        //     await _db.Entry(book).Reference(b => b.Author).LoadAsync();
+        //     await _db.Entry(book).Collection(b => b.Categories).LoadAsync();
+        // }
+        await _db.Entry(existing)
+            .Collection(a => a.Books)
+            .Query()
+            .Include(b => b.Categories)
+            .LoadAsync();
         return existing;
     }
 
