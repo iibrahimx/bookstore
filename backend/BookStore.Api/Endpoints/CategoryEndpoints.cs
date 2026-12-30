@@ -8,19 +8,24 @@ public static class CategoryEndpoints
 {
     public static void MapCategoryEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/categories");
+        var group = app.MapGroup("/api/categories")
+            .WithTags("Categories");
 
         group.MapGet("/", async (ICategoryService categoryService) =>
         {
             var categories = await categoryService.GetAllAsync();
             return Results.Ok(categories.Select(ToDto));
-        });
+        })
+            .WithSummary("List categories")
+            .WithDescription("Returns all categories with their books.");
 
         group.MapGet("/{id:guid}", async (Guid id, ICategoryService categoryService) =>
         {
             var category = await categoryService.GetByIdAsync(id);
             return category is null ? Results.NotFound() : Results.Ok(ToDto(category));
-        });
+        })
+            .WithSummary("Get a category by ID")
+            .WithDescription("Returns a single category with its books.");
 
         group.MapPost("/", async (CreateCategoryDto dto, ICategoryService categoryService) =>
         {
@@ -35,7 +40,9 @@ public static class CategoryEndpoints
 
             var created = await categoryService.AddAsync(category);
             return Results.Created($"/api/categories/{created.Id}", ToDto(created));
-        });
+        })
+            .WithSummary("Create a category")
+            .WithDescription("Creates a new category. Requires name.");
 
         group.MapPatch("/{id:guid}", async (
             Guid id,
@@ -55,13 +62,17 @@ public static class CategoryEndpoints
 
             var updated = await categoryService.UpdateAsync(id, field);
             return updated is null ? Results.NotFound() : Results.Ok(ToDto(updated));
-        });
+        })
+            .WithSummary("Update a category (partial)")
+            .WithDescription("Partially updates a category. Send only fields to change.");
 
         group.MapDelete("/{id:guid}", async (Guid id, ICategoryService categoryService) =>
         {
             var deleted = await categoryService.DeleteAsync(id);
             return deleted ? Results.NoContent() : Results.NotFound();
-        });
+        })
+            .WithSummary("Delete a category")
+            .WithDescription("Deletes a category. Book associations are removed automatically.");
     }
 
     private static CategoryResponseDto ToDto(Category category) => new()

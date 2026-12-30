@@ -9,7 +9,8 @@ public static class BookEndpoints
 {
     public static void MapBookEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/books");
+        var group = app.MapGroup("/api/books")
+            .WithTags("Books");;
 
         group.MapGet("/", async (
             string? author,
@@ -35,13 +36,17 @@ public static class BookEndpoints
             };
             var filtered = await bookService.GetFilteredAsync(filter);
             return Results.Ok(filtered.Select(ToDto));
-        });
+        })
+            .WithSummary("List books")
+            .WithDescription("Returns all books. Optional query parameters: author, title, year, available for filtering.");
 
         group.MapGet("/{id:guid}", async (Guid id, IBookService bookService) =>
         {
             var book = await bookService.GetByIdAsync(id);
             return book is null ? Results.NotFound() : Results.Ok(ToDto(book));
-        });
+        })
+            .WithSummary("Get a book by ID")
+            .WithDescription("Returns a single book with its author, categories, and publisher. Returns 404 if not found.");
 
         group.MapPost("/", async (CreateBookDto dto, IBookService bookService) =>
         {
@@ -71,7 +76,9 @@ public static class BookEndpoints
             {
                 return Results.BadRequest(ex.Message);
             }
-        });
+        })
+            .WithSummary("Create a book")
+            .WithDescription("Creates a new book. Requires title and authorId. Optional: publisherId, categoryIds.");
 
         group.MapPatch("/{id:guid}", async (
             Guid id,
@@ -118,13 +125,17 @@ public static class BookEndpoints
             {
                 return Results.BadRequest(ex.Message);
             }
-        });
+        })
+            .WithSummary("Update a book (partial)")
+            .WithDescription("Partially updates a book. Send only the fields you want to change. Returns the updated book.");
 
         group.MapDelete("/{id:guid}", async (Guid id, IBookService bookService) =>
         {
             var deleted = await bookService.DeleteAsync(id);
             return deleted ? Results.NoContent() : Results.NotFound();
-        });
+        })
+            .WithSummary("Delete a book")
+            .WithDescription("Deletes a book. Returns 204 on success or 404 if not found.");
     }
 
     // Maps a Book entity to its API response shape — flattens Author to just a name.

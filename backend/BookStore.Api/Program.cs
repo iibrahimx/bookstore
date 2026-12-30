@@ -27,7 +27,16 @@ builder.Services.AddScoped<IUserService, UserServiceDb>();
 
 // Swagger.
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new()
+    {
+        Title = "BookStore API",
+        Version = "v1",
+        Description = "RESTful API for bookstore catalog management and operations."
+    });
+});
+
 
 var app = builder.Build();
 

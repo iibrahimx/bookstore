@@ -9,19 +9,24 @@ public static class PublisherEndpoints
 {
     public static void MapPublisherEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/publishers");
+        var group = app.MapGroup("/api/publishers")
+            .WithTags("Publishers");
 
         group.MapGet("/", async (IPublisherService publisherService) =>
         {
             var publishers = await publisherService.GetAllAsync();
             return Results.Ok(publishers.Select(ToDto));
-        });
+        })
+            .WithSummary("List publishers")
+            .WithDescription("Returns all publishers with their books.");
 
         group.MapGet("/{id:guid}", async (Guid id, IPublisherService publisherService) =>
         {
             var publisher = await publisherService.GetByIdAsync(id);
             return publisher is null ? Results.NotFound() : Results.Ok(ToDto(publisher));
-        });
+        })
+            .WithSummary("Get a publisher by ID")
+            .WithDescription("Returns a single publisher with its books.");
 
         group.MapPost("/", async (CreatePublisherDto dto, IPublisherService publisherService) =>
         {
@@ -36,7 +41,9 @@ public static class PublisherEndpoints
 
             var created = await publisherService.AddAsync(publisher);
             return Results.Created($"/api/publishers/{created.Id}", ToDto(created));
-        });
+        })
+            .WithSummary("Create a publisher")
+            .WithDescription("Creates a new publisher. Requires name.");
 
         group.MapPatch("/{id:guid}", async (
             Guid id,
@@ -56,7 +63,9 @@ public static class PublisherEndpoints
 
             var updated = await publisherService.UpdateAsync(id, field);
             return updated is null ? Results.NotFound() : Results.Ok(ToDto(updated));
-        });
+        })
+            .WithSummary("Update a publisher (partial)")
+            .WithDescription("Partially updates a publisher. Send only fields to change.");
 
         group.MapDelete("/{id:guid}", async (Guid id, IPublisherService publisherService) =>
         {
@@ -70,7 +79,9 @@ public static class PublisherEndpoints
                 return Results.Conflict(
                     "Cannot delete publisher because they have associated books.");
             }
-        });
+        })
+            .WithSummary("Delete a publisher")
+            .WithDescription("Deletes a publisher. Returns 409 if they have associated books.");
     }
 
     private static PublisherResponseDto ToDto(Publisher publisher) => new()

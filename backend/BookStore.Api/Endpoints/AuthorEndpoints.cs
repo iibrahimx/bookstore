@@ -9,19 +9,24 @@ public static class AuthorEndpoints
 {
     public static void MapAuthorEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/authors");
+        var group = app.MapGroup("/api/authors")
+            .WithTags("Authors");
 
         group.MapGet("/", async (IAuthorService authorService) =>
         {
             var authors = await authorService.GetAllAsync();
             return Results.Ok(authors.Select(ToDto));
-        });
+        })
+            .WithSummary("List all authors")
+            .WithDescription("Returns authors with their associated books.");
 
         group.MapGet("/{id:guid}", async (Guid id, IAuthorService authorService) =>
         {
             var author = await authorService.GetByIdAsync(id);
             return author is null ? Results.NotFound() : Results.Ok(ToDto(author));
-        });
+        })
+            .WithSummary("Get an author by ID")
+            .WithDescription("Returns a single author with their books. Returns 404 if not found.");
 
         group.MapPost("/", async (CreateAuthorDto dto, IAuthorService authorService) =>
         {
@@ -36,7 +41,9 @@ public static class AuthorEndpoints
 
             var created = await authorService.AddAsync(author);
             return Results.Created($"/api/authors/{created.Id}", ToDto(created));
-        });
+        })
+            .WithSummary("Create an author")
+            .WithDescription("Creates a new author. Requires name.");
 
         group.MapPatch("/{id:guid}", async (
             Guid id,
@@ -56,7 +63,9 @@ public static class AuthorEndpoints
 
             var updated = await authorService.UpdateAsync(id, field);
             return updated is null ? Results.NotFound() : Results.Ok(ToDto(updated));
-        });
+        })
+            .WithSummary("Update an author (partial)")
+            .WithDescription("Partially updates an author. Send only fields to change.");
 
         group.MapDelete("/{id:guid}", async (Guid id, IAuthorService authorService) =>
         {
@@ -70,7 +79,9 @@ public static class AuthorEndpoints
                 return Results.Conflict(
                     "Cannot delete author because they have associated books.");
             }
-        });
+        })
+            .WithSummary("Delete an author")
+            .WithDescription("Deletes an author. Returns 409 if they have associated books.");
     }
 
     private static AuthorResponseDto ToDto(Author author) => new()
