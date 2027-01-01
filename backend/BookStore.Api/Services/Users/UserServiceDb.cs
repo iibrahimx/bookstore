@@ -1,12 +1,14 @@
 using BookStore.Api.Data;
 using BookStore.Api.Models.Users;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookStore.Api.Services.Users;
 
-public class UserServiceDb(BookStoreDbContext db) : IUserService
+public class UserServiceDb(BookStoreDbContext db, IPasswordHasher<User> passwordHasher) : IUserService
 {
     private readonly BookStoreDbContext _db = db;
+    private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
 
     public async Task<List<User>> GetAllAsync()
     {
@@ -18,10 +20,11 @@ public class UserServiceDb(BookStoreDbContext db) : IUserService
         return await _db.Users.FirstOrDefaultAsync(u => u.Id == id);
     }
 
-    public async Task<User> AddAsync(User user)
+    public async Task<User> AddAsync(User user, string plainPassword)
     {
         user.Id = Guid.NewGuid();
         user.CreatedAt = DateTime.UtcNow;
+        user.PasswordHash = _passwordHasher.HashPassword(user, plainPassword);
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
         return user;
