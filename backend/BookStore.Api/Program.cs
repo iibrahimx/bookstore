@@ -1,56 +1,59 @@
+
 using BookStore.Api.Data;
 using BookStore.Api.Endpoints;
-using BookStore.Api.Services.Authors;
-using BookStore.Api.Services.Books;
-using BookStore.Api.Services.Categories;
-using BookStore.Api.Services.Publishers;
-using BookStore.Api.Services.Users;
-using Microsoft.EntityFrameworkCore;
+using BookStore.Api.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var databasePath = Path.Combine(
-    builder.Environment.ContentRootPath,
-    "Data",
-    "bookstore.db"
-);
+// Database.
+builder.Services.AddBookStoreDatabase(builder.Environment);
 
-builder.Services.AddDbContext<BookStoreDbContext>(options =>
-    options.UseSqlite($"Data Source={databasePath}"));
+// Application services.
+builder.Services.AddBookStoreServices();
 
-// Register services.
-builder.Services.AddScoped<IBookService, BookServiceDb>();
-builder.Services.AddScoped<IAuthorService, AuthorServiceDb>();
-builder.Services.AddScoped<ICategoryService, CategoryServiceDb>();
-builder.Services.AddScoped<IPublisherService, PublisherServiceDb>();
-builder.Services.AddScoped<IUserService, UserServiceDb>();
+// Authentication and security.
+builder.Services.AddBookStoreJwt(builder.Configuration);
+builder.Services.AddBookStoreCors(builder.Configuration);
+builder.Services.AddBookStoreRateLimiting();
+
+// Error Handler
+builder.Services.AddBookStoreErrorHandling();
 
 // Swagger.
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-{
-    options.SwaggerDoc("v1", new()
-    {
-        Title = "BookStore API",
-        Version = "v1",
-        Description = "RESTful API for bookstore catalog management and operations."
-    });
-});
-
+builder.Services.AddBookStoreSwagger();
 
 var app = builder.Build();
 
-// Initialise database.
+// Apply migrations and seed the database.
 await DatabaseInitializer.InitializeAsync(app.Services);
 
+// Development-only API documentation.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.MapGet("/health", () => "Hello World!");
+// Middleware.
+app.UseExceptionHandler();
 
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
+app.UseCors("FrontendPolicy");
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Routes.
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "Healthy"
+}));
+
+app.MapAuthEndpoints();
 app.MapBookEndpoints();
 app.MapAuthorEndpoints();
 app.MapCategoryEndpoints();
@@ -58,3 +61,5 @@ app.MapPublisherEndpoints();
 app.MapUserEndpoints();
 
 app.Run();
+
+// app.MapGet("/health", () => "Hello World!");
