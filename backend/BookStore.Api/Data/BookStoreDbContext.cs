@@ -1,3 +1,4 @@
+using BookStore.Api.Models.Auth;
 using BookStore.Api.Models.Authors;
 using BookStore.Api.Models.Books;
 using BookStore.Api.Models.Categories;
@@ -12,23 +13,42 @@ public class BookStoreDbContext(DbContextOptions<BookStoreDbContext> options) : 
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Author -> Books: restrict delete if books exist.
+        base.OnModelCreating(modelBuilder);
+
+        // A book must have a valid author.
+        // An author cannot be deleted while books reference them.
         modelBuilder.Entity<Book>()
-            .HasOne(b => b.Author)
-            .WithMany(a => a.Books)
-            .HasForeignKey(b => b.AuthorId)
+            .HasOne(book => book.Author)
+            .WithMany(author => author.Books)
+            .HasForeignKey(book => book.AuthorId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Publisher -> Books: restrict delete if books exist.
+        // A book must have a valid publisher.
+        // A publisher cannot be deleted while books reference them.
         modelBuilder.Entity<Book>()
-            .HasOne(b => b.Publisher)
-            .WithMany(p => p.Books)
-            .HasForeignKey(b => b.PublisherId)
+            .HasOne(book => book.Publisher)
+            .WithMany(publisher => publisher.Books)
+            .HasForeignKey(book => book.PublisherId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // Email must be unique.
         modelBuilder.Entity<User>()
-            .HasIndex(u => u.Email)
-            .IsUnique();
+            .HasIndex(user => user.Email)
+            .IsUnique()
+            .HasDatabaseName("IX_Users_Email");
+
+        // Username must also be unique.
+        modelBuilder.Entity<User>()
+            .HasIndex(user => user.Username)
+            .IsUnique()
+            .HasDatabaseName("IX_Users_Username");
+
+        // Deleting a user also deletes their refresh tokens.
+        modelBuilder.Entity<RefreshToken>()
+            .HasOne(token => token.User)
+            .WithMany()
+            .HasForeignKey(token => token.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
 
@@ -37,4 +57,5 @@ public class BookStoreDbContext(DbContextOptions<BookStoreDbContext> options) : 
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Publisher> Publishers => Set<Publisher>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 }
