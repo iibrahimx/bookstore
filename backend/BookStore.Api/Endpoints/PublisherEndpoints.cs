@@ -1,3 +1,4 @@
+using BookStore.Api.Extensions;
 using BookStore.Api.Models.Books;
 using BookStore.Api.Models.Publishers;
 using BookStore.Api.Services.Publishers;
@@ -23,7 +24,7 @@ public static class PublisherEndpoints
         group.MapGet("/{id:guid}", async (Guid id, IPublisherService publisherService) =>
         {
             var publisher = await publisherService.GetByIdAsync(id);
-            return publisher is null ? Results.NotFound() : Results.Ok(ToDto(publisher));
+            return publisher is null ? ApiResults.NotFound() : Results.Ok(ToDto(publisher));
         })
             .WithSummary("Get a publisher by ID")
             .WithDescription("Returns a single publisher with its books.");
@@ -31,7 +32,7 @@ public static class PublisherEndpoints
         group.MapPost("/", async (CreatePublisherDto dto, IPublisherService publisherService) =>
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
-                return Results.BadRequest("Name is required.");
+                return ApiResults.BadRequest("Name is required.");
 
             var publisher = new Publisher
             {
@@ -51,10 +52,10 @@ public static class PublisherEndpoints
             IPublisherService publisherService) =>
         {
             if (dto.Name is null && dto.Address is null)
-                return Results.BadRequest("At least one field must be provided.");
+                return ApiResults.BadRequest("At least one field must be provided.");
 
             if (dto.Name is not null && string.IsNullOrWhiteSpace(dto.Name))
-                return Results.BadRequest("Name cannot be empty.");
+                return ApiResults.BadRequest("Name cannot be empty.");
 
             var field = new UpdatePublisherField(
                 dto.Name?.Trim(),
@@ -62,7 +63,7 @@ public static class PublisherEndpoints
             );
 
             var updated = await publisherService.UpdateAsync(id, field);
-            return updated is null ? Results.NotFound() : Results.Ok(ToDto(updated));
+            return updated is null ? ApiResults.NotFound() : Results.Ok(ToDto(updated));
         })
             .WithSummary("Update a publisher (partial)")
             .WithDescription("Partially updates a publisher. Send only fields to change.");
@@ -72,11 +73,11 @@ public static class PublisherEndpoints
             try
             {
                 var deleted = await publisherService.DeleteAsync(id);
-                return deleted ? Results.NoContent() : Results.NotFound();
+                return deleted ? Results.NoContent() : ApiResults.NotFound();
             }
             catch (DbUpdateException)
             {
-                return Results.Conflict(
+                return ApiResults.Conflict(
                     "Cannot delete publisher because they have associated books.");
             }
         })

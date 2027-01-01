@@ -1,3 +1,4 @@
+using BookStore.Api.Extensions;
 using BookStore.Api.Models.Books;
 using BookStore.Api.Models.Categories;
 using BookStore.Api.Services.Books;
@@ -43,7 +44,7 @@ public static class BookEndpoints
         group.MapGet("/{id:guid}", async (Guid id, IBookService bookService) =>
         {
             var book = await bookService.GetByIdAsync(id);
-            return book is null ? Results.NotFound() : Results.Ok(ToDto(book));
+            return book is null ? ApiResults.NotFound() : Results.Ok(ToDto(book));
         })
             .WithSummary("Get a book by ID")
             .WithDescription("Returns a single book with its author, categories, and publisher. Returns 404 if not found.");
@@ -70,11 +71,11 @@ public static class BookEndpoints
             }
             catch (DbUpdateException)
             {
-                return Results.BadRequest($"Author {dto.AuthorId} does not exist.");
+                return ApiResults.BadRequest($"Author {dto.AuthorId} does not exist.");
             }
             catch (InvalidOperationException ex)
             {
-                return Results.BadRequest(ex.Message);
+                return ApiResults.BadRequest(ex.Message);
             }
         })
             .WithSummary("Create a book")
@@ -93,14 +94,14 @@ public static class BookEndpoints
                 dto.CategoryIds is null &&
                 dto.PublisherId is null)
             {
-                return Results.BadRequest("At least one field must be provided.");
+                return ApiResults.BadRequest("At least one field must be provided.");
             }
 
             if (dto.Title is not null && string.IsNullOrWhiteSpace(dto.Title))
-                return Results.BadRequest("Title cannot be empty.");
+                return ApiResults.BadRequest("Title cannot be empty.");
 
             if (dto.AuthorId is not null && dto.AuthorId == Guid.Empty)
-                return Results.BadRequest("AuthorId cannot be an empty GUID.");
+                return ApiResults.BadRequest("AuthorId cannot be an empty GUID.");
 
             var field = new UpdateBookField(
                 dto.Title,
@@ -115,15 +116,15 @@ public static class BookEndpoints
             try
             {
                 var updated = await bookService.UpdateAsync(id, field);
-                return updated is null ? Results.NotFound() : Results.Ok(ToDto(updated));
+                return updated is null ? ApiResults.NotFound() : Results.Ok(ToDto(updated));
             }
             catch (DbUpdateException)
             {
-                return Results.BadRequest($"Author {dto.AuthorId} does not exist.");
+                return ApiResults.BadRequest($"Author {dto.AuthorId} does not exist.");
             }
             catch (InvalidOperationException ex)
             {
-                return Results.BadRequest(ex.Message);
+                return ApiResults.BadRequest(ex.Message);
             }
         })
             .WithSummary("Update a book (partial)")
@@ -132,7 +133,7 @@ public static class BookEndpoints
         group.MapDelete("/{id:guid}", async (Guid id, IBookService bookService) =>
         {
             var deleted = await bookService.DeleteAsync(id);
-            return deleted ? Results.NoContent() : Results.NotFound();
+            return deleted ? Results.NoContent() : ApiResults.NotFound();
         })
             .WithSummary("Delete a book")
             .WithDescription("Deletes a book. Returns 204 on success or 404 if not found.");

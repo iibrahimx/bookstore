@@ -1,3 +1,4 @@
+using BookStore.Api.Extensions;
 using BookStore.Api.Models.Users;
 using BookStore.Api.Services.Users;
 using Microsoft.EntityFrameworkCore;
@@ -30,26 +31,31 @@ public static class UserEndpoints
         group.MapPost("/", async (CreateUserDto dto, IUserService userService) =>
         {
             if (string.IsNullOrWhiteSpace(dto.Email))
-                return Results.BadRequest("Email is required.");
+                return ApiResults.BadRequest("Email is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.Username))
+                return ApiResults.BadRequest("Username is required.");
+
+            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.Username, "^[a-zA-Z0-9_]{3,20}$"))
+                return ApiResults.BadRequest("Username must be 3-20 characters: letters, digits, underscore only.");
 
             if (string.IsNullOrWhiteSpace(dto.Name))
-                return Results.BadRequest("Name is required.");
+                return ApiResults.BadRequest("Name is required.");
 
             var passwordError = PasswordValidator.Validate(dto.Password);
             if (passwordError is not null)
-                return Results.BadRequest(passwordError);
+                return ApiResults.BadRequest(passwordError);
 
             var user = new User
             {
                 Email = dto.Email.Trim().ToLowerInvariant(),
+                Username = dto.Username.Trim().ToLowerInvariant(),
                 Name = dto.Name.Trim(),
-
-                PasswordHash = dto.Password
             };
 
             try
             {
-                var created = await userService.AddAsync(user);
+                var created = await userService.AddAsync(user, dto.Password);
                 return Results.Created($"/api/users/{created.Id}", ToDto(created));
             }
             catch (DbUpdateException)
@@ -66,13 +72,13 @@ public static class UserEndpoints
             IUserService userService) =>
         {
             if (dto.Email is null && dto.Name is null)
-                return Results.BadRequest("At least one field must be provided.");
+                return ApiResults.BadRequest("At least one field must be provided.");
 
             if (dto.Email is not null && string.IsNullOrWhiteSpace(dto.Email))
-                return Results.BadRequest("Email cannot be empty.");
+                return ApiResults.BadRequest("Email cannot be empty.");
 
             if (dto.Name is not null && string.IsNullOrWhiteSpace(dto.Name))
-                return Results.BadRequest("Name cannot be empty.");
+                return ApiResults.BadRequest("Name cannot be empty.");
 
             var field = new UpdateUserField(
                 dto.Email?.Trim().ToLowerInvariant(),
@@ -105,6 +111,7 @@ public static class UserEndpoints
     {
         Id = user.Id,
         Email = user.Email,
+        Username = user.Username,
         Name = user.Name,
         CreatedAt = user.CreatedAt
     };

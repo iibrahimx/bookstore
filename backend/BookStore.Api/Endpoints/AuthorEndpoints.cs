@@ -1,3 +1,4 @@
+using BookStore.Api.Extensions;
 using BookStore.Api.Models.Authors;
 using BookStore.Api.Models.Books;
 using BookStore.Api.Services.Authors;
@@ -23,7 +24,7 @@ public static class AuthorEndpoints
         group.MapGet("/{id:guid}", async (Guid id, IAuthorService authorService) =>
         {
             var author = await authorService.GetByIdAsync(id);
-            return author is null ? Results.NotFound() : Results.Ok(ToDto(author));
+            return author is null ? ApiResults.NotFound() : Results.Ok(ToDto(author));
         })
             .WithSummary("Get an author by ID")
             .WithDescription("Returns a single author with their books. Returns 404 if not found.");
@@ -31,7 +32,7 @@ public static class AuthorEndpoints
         group.MapPost("/", async (CreateAuthorDto dto, IAuthorService authorService) =>
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
-                return Results.BadRequest("Name is required.");
+                return ApiResults.BadRequest("Name is required.");
 
             var author = new Author
             {
@@ -51,10 +52,10 @@ public static class AuthorEndpoints
             IAuthorService authorService) =>
         {
             if (dto.Name is null && dto.Bio is null)
-                return Results.BadRequest("At least one field must be provided.");
+                return ApiResults.BadRequest("At least one field must be provided.");
 
             if (dto.Name is not null && string.IsNullOrWhiteSpace(dto.Name))
-                return Results.BadRequest("Name cannot be empty.");
+                return ApiResults.BadRequest("Name cannot be empty.");
 
             var field = new UpdateAuthorField(
                 dto.Name?.Trim(),
@@ -62,7 +63,7 @@ public static class AuthorEndpoints
             );
 
             var updated = await authorService.UpdateAsync(id, field);
-            return updated is null ? Results.NotFound() : Results.Ok(ToDto(updated));
+            return updated is null ? ApiResults.NotFound() : Results.Ok(ToDto(updated));
         })
             .WithSummary("Update an author (partial)")
             .WithDescription("Partially updates an author. Send only fields to change.");
@@ -72,11 +73,11 @@ public static class AuthorEndpoints
             try
             {
                 var deleted = await authorService.DeleteAsync(id);
-                return deleted ? Results.NoContent() : Results.NotFound();
+                return deleted ? Results.NoContent() : ApiResults.NotFound();
             }
             catch (DbUpdateException)
             {
-                return Results.Conflict(
+                return ApiResults.Conflict(
                     "Cannot delete author because they have associated books.");
             }
         })

@@ -1,3 +1,4 @@
+using BookStore.Api.Extensions;
 using BookStore.Api.Models.Books;
 using BookStore.Api.Models.Categories;
 using BookStore.Api.Services.Categories;
@@ -22,7 +23,7 @@ public static class CategoryEndpoints
         group.MapGet("/{id:guid}", async (Guid id, ICategoryService categoryService) =>
         {
             var category = await categoryService.GetByIdAsync(id);
-            return category is null ? Results.NotFound() : Results.Ok(ToDto(category));
+            return category is null ? ApiResults.NotFound() : Results.Ok(ToDto(category));
         })
             .WithSummary("Get a category by ID")
             .WithDescription("Returns a single category with its books.");
@@ -30,7 +31,7 @@ public static class CategoryEndpoints
         group.MapPost("/", async (CreateCategoryDto dto, ICategoryService categoryService) =>
         {
             if (string.IsNullOrWhiteSpace(dto.Name))
-                return Results.BadRequest("Name is required.");
+                return ApiResults.BadRequest("Name is required.");
 
             var category = new Category
             {
@@ -50,10 +51,10 @@ public static class CategoryEndpoints
             ICategoryService categoryService) =>
         {
             if (dto.Name is null && dto.Description is null)
-                return Results.BadRequest("At least one field must be provided.");
+                return ApiResults.BadRequest("At least one field must be provided.");
 
             if (dto.Name is not null && string.IsNullOrWhiteSpace(dto.Name))
-                return Results.BadRequest("Name cannot be empty.");
+                return ApiResults.BadRequest("Name cannot be empty.");
 
             var field = new UpdateCategoryField(
                 dto.Name?.Trim(),
@@ -61,7 +62,7 @@ public static class CategoryEndpoints
             );
 
             var updated = await categoryService.UpdateAsync(id, field);
-            return updated is null ? Results.NotFound() : Results.Ok(ToDto(updated));
+            return updated is null ? ApiResults.NotFound() : Results.Ok(ToDto(updated));
         })
             .WithSummary("Update a category (partial)")
             .WithDescription("Partially updates a category. Send only fields to change.");
@@ -69,7 +70,7 @@ public static class CategoryEndpoints
         group.MapDelete("/{id:guid}", async (Guid id, ICategoryService categoryService) =>
         {
             var deleted = await categoryService.DeleteAsync(id);
-            return deleted ? Results.NoContent() : Results.NotFound();
+            return deleted ? Results.NoContent() : ApiResults.NotFound();
         })
             .WithSummary("Delete a category")
             .WithDescription("Deletes a category. Book associations are removed automatically.");
