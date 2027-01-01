@@ -1,0 +1,90 @@
+
+@baseUrl = http://localhost:5147/api
+
+### Login using email
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "emailOrUsername":"admin@bookstore.local",
+    "password":"Admin@123!"
+}
+
+###
+
+### Login using wrong email
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "emailOrUsername":"admin@bookstore.com",
+    "password":"Admin@123!"
+}
+
+### Login using wrong password
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "emailOrUsername":"admin@bookstore.com",
+    "password":"Admin@123!"
+}
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "email": "test.user@example.com",
+    "username": "testuser",
+    "name": "Test User",
+    "password": "StrongPass1!"
+}
+
+###
+
+### Login using email
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "emailOrUsername": "test.user@example.com",
+    "password": "StrongPass1!"
+}
+
+###
+
+### Login using username
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "emailOrUsername": "testuser",
+    "password": "StrongPass1!"
+}
+
+###
+
+### Get current user
+GET {{baseUrl}}/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjJkNzVkZDdkLTQxYjAtNDM1MC05Mjc0LTdjMjU2Nzk4OGEzYyIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6InRlc3QudXNlckBleGFtcGxlLmNvbSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJUZXN0IFVzZXIiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJVc2VyIiwidXNlcm5hbWUiOiJ0ZXN0dXNlciIsImp0aSI6ImQ1MWVmYzRmLTg5MDQtNDg5ZS04MjE3LTBhNWI0YzllZGM1NCIsIm5iZiI6MTc5ODcwNzU2MCwiZXhwIjoxNzk4NzA4NDYwLCJpc3MiOiJCb29rU3RvcmUuQXBpIiwiYXVkIjoiQm9va1N0b3JlLkNsaWVudCJ9.NRWvj-7CsUoNCcmUMUmYqqZ77WxS-CyCjwuyoPSqAS8
+
+###
+
+### Refresh tokens
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+    "refreshToken": "RqTzVCC658KcW1aimoTn7JL7XtFzOWk0DUYMxFrMaY4UUGNnqjYb4G3+/Q/W6Cdt0hyd68sAgfBxcgEAmZ+2MA=="
+}
+
+###
+
+### Logout
+POST {{baseUrl}}/auth/logout
+Content-Type: application/json
+
+{
+    "refreshToken": "GGCwZH7+ZvYWPYzr+U8TTT0toh8vu1s177CGp6GX/B0wjDBOF1umBzLG5kRHUWalPn+IBB+eyL2IwCeaCpLnGQ=="
+}
